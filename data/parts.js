@@ -267,7 +267,7 @@ window.PARTS_DATA = [
         notes: "Como a bandeja dianteira tem relação de alavanca de ~1.4:1, um calço de 38mm no topo do amortecedor eleva a roda dianteira em ~50mm (2 polegadas)."
       }
     ],
-    description: "Métodos consagrados na comunidade para erguer a frente e acomodar pneus 225/75 R16 ou 235/70 R16 sem raspar na caixa de roda.",
+    description: "Métodos consagrados na comunidade para erguer a frente e acomodar pneus 235/70 R16 ou 225/75 R16 na caixa de roda.",
     verifiedByCommunity: true,
     upvotes: 67,
     difficulty: "Média",

@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracker & Grand Vitara Hub | O Portal Definitivo 4x4 (J20A)</title>
+  <title>255Garage | Tracker & Grand Vitara 4x4</title>
   <meta name="description" content="Guia técnico, simulador visual de pneus e lift, peças compatíveis nacionais e comunidade para Chevrolet Tracker 2.0 16V e Suzuki Grand Vitara 2.0 16V." />
+  <link rel="canonical" href="https://255garage.com.br/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://255garage.com.br/" />
+  <meta property="og:title" content="255Garage | Simulador de pneu e lift para Tracker e Grand Vitara" />
+  <meta property="og:description" content="Veja como fica a sua Tracker ou Grand Vitara 2.0 16V com lift e pneu maior, e quanta folga sobra." />
+  <meta property="og:image" content="https://255garage.com.br/assets/compartilhar.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,10 +38,11 @@
   </script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.96.0"></script>
 
   <!-- Estilos Customizados Clean -->
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/simulador3d.css" />
 </head>
 <body class="bg-slate-50 text-slate-900 flex flex-col min-h-screen">
 
@@ -76,11 +84,11 @@
         <!-- Logo Estilizado Inspirado em Marcas Overland (TopoAK) -->
         <a href="#home" class="nav-link flex items-center gap-3 group" data-view="home">
           <div class="w-10 h-10 bg-slate-950 rounded-lg flex items-center justify-center text-white font-black tracking-tighter text-base shadow-sm group-hover:bg-amber-500 transition">
-            4WD
+            255
           </div>
           <div>
             <div class="text-lg font-black tracking-tight text-slate-950 flex items-center gap-1">
-              TRACKER <span class="text-amber-500">/</span> GV
+              <span>255<span class="text-amber-500">Garage</span></span>
             </div>
             <div class="text-[10px] tracking-widest text-slate-400 uppercase font-bold">
               Overland & Peças Hub
@@ -249,7 +257,7 @@
                 Simulador Visual de Pneus & Lift
               </h3>
               <p class="text-slate-500 text-xs leading-relaxed">
-                Veja o visual da Tracker ou Grand Vitara em tempo real ao selecionar lift de 1 polegada, 2 polegadas e medidas de pneus (225/70/16, 225/75, etc.).
+                Veja o visual da Tracker ou Grand Vitara em tempo real ao selecionar lift de 1 polegada, 2 polegadas e as medidas de pneu mais usadas no aro 16.
               </p>
             </div>
             <div class="mt-6 pt-4 border-t border-amber-200/60 flex items-center justify-between text-xs font-bold text-amber-700">
@@ -585,317 +593,61 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 class="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
-              Simulador Visual de Pneus & Lift (Stance 4x4)
+              Simulador de Pneu & Lift
             </h1>
             <p class="text-slate-500 text-sm mt-1 max-w-2xl">
-              Alterne entre Tracker e Grand Vitara, selecione o lift (1", 2", etc.) e a medida do pneu (ex: 225/70/16) para visualizar a postura, vão livre e funcionalidade do carro em tempo real.
+              Escolha a medida, o tipo de pneu e o lift para ver como a Tracker ou a Grand Vitara fica e quanta folga sobra.
             </p>
           </div>
         </div>
       </div>
 
-      <!-- ==================== O SIMULADOR VISUAL COMPLETO ==================== -->
-      <div class="clean-card p-6 sm:p-8 bg-white mb-12 border-2 border-slate-200">
-        
-        <!-- CONTROLES SUPERIORES DO SIMULADOR -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-6 border-b border-slate-100">
-          
-          <!-- 1. Escolha do Carro -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <i data-lucide="car" class="w-4 h-4 text-amber-600"></i>
-              1. Veículo:
-            </label>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="sim-btn-car-tracker" class="sim-car-btn active px-3 py-2.5 rounded-xl border-2 border-slate-900 bg-slate-900 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm" data-car="tracker">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                Tracker 2.0
-              </button>
-              <button id="sim-btn-car-gv" class="sim-car-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5" data-car="gv">
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                Grand Vitara
-              </button>
-            </div>
-          </div>
-
-          <!-- 2. Escolha do Lift -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <i data-lucide="arrow-up" class="w-4 h-4 text-emerald-600"></i>
-              2. Altura do Lift:
-            </label>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button class="sim-lift-btn px-2 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition" data-lift="0">0" (Orig.)</button>
-              <button class="sim-lift-btn active px-2 py-2.5 rounded-lg border-2 border-amber-600 bg-amber-50 text-xs font-bold text-amber-900 transition" data-lift="1">1" (25mm)</button>
-              <button class="sim-lift-btn px-2 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition" data-lift="2">2" (50mm)</button>
-              <button class="sim-lift-btn px-2 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition" data-lift="2.5">2.5"</button>
-            </div>
-          </div>
-
-          <!-- 3. Escolha do Desenho da Banda de Rodagem -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <i data-lucide="shield" class="w-4 h-4 text-sky-600"></i>
-              3. Tipo de Pneu:
-            </label>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button class="sim-tread-btn px-2 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition" data-tread="ht">H/T Asfalto</button>
-              <button class="sim-tread-btn active px-2 py-2.5 rounded-lg border-2 border-slate-900 bg-slate-900 text-white text-xs font-bold transition" data-tread="at">A/T Misto</button>
-              <button class="sim-tread-btn px-2 py-2.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100 transition" data-tread="mt">M/T Lama</button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- 4. Seletor de Medidas de Pneus em Pílulas Destacadas -->
-        <div class="py-5 border-b border-slate-100">
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-            4. Escolha a Medida Compatível do Pneu:
-          </label>
-          <div class="flex flex-wrap items-center gap-2" id="sim-tires-pills-container">
-            <!-- Pílulas dos pneus geradas via JS -->
+      <!-- ==================== SIMULADOR DE PNEU E LIFT (js/simulador3d.js) ==================== -->
+      <div class="sim3d clean-card mb-12">
+        <div class="palco">
+          <canvas id="cena-carro" role="img" aria-label="Foto da Tracker com o pneu e o lift escolhidos"></canvas>
+          <div class="lin" id="linha-antes"><span>Altura original</span></div>
+          <div class="lin" id="linha-agora" hidden><span></span></div>
+          <div class="vistas">
+            <button data-op="vista" data-v="lado">Lado</button>
+            <button data-op="vista" data-v="frente">Frente</button>
+            <button data-op="vista" data-v="traseira">Traseira</button>
           </div>
         </div>
-
-        <!-- ARENA FOTOGRÁFICA INTERATIVA DO SIMULADOR (REAL PHOTO STAGE) -->
-        <div class="my-6">
-          <div class="sim-stage-wrapper p-6 relative flex flex-col justify-between" id="sim-visual-stage">
-            
-            <!-- Régua Superior e Tags de Status -->
-            <div class="flex items-start justify-between gap-3 z-20">
-              <div class="bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-300 shadow-sm flex items-center gap-2">
-                <span id="stage-car-badge" class="text-xs font-black text-slate-900">Chevrolet Tracker 2.0 16V</span>
-                <span class="text-slate-300">|</span>
-                <span id="stage-lift-badge" class="text-xs font-extrabold text-amber-600">Lift 1" (25mm)</span>
-                <span class="text-slate-300">|</span>
-                <span id="stage-tire-badge" class="text-xs font-bold text-slate-700">Pneu: 225/70 R16 A/T</span>
-              </div>
-
-              <!-- Ponto de Alerta de Raspagem -->
-              <div id="stage-rub-alert-pill" class="bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span>Configuração Livre: Sem Raspagem</span>
-              </div>
-            </div>
-
-            <!-- Seletor de Ângulo de Visão (Lateral / Frente / Traseira) -->
-            <div class="flex justify-center mt-3 z-20">
-              <div class="inline-flex bg-white/90 backdrop-blur-md border border-slate-300 rounded-xl p-1 shadow-sm gap-1" role="tablist" aria-label="Ângulo de visão">
-                <button class="sim-angle-btn px-4 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white" data-angle="side">Lateral</button>
-                <button class="sim-angle-btn px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-slate-100" data-angle="front">Frente</button>
-                <button class="sim-angle-btn px-4 py-1.5 rounded-lg text-xs font-bold transition text-slate-700 hover:bg-slate-100" data-angle="rear">Traseira</button>
-              </div>
-            </div>
-
-            <!-- ARENA FOTOGRÁFICA DO SIMULADOR (CONTAINER SVG VIEWBOX 0 0 1000 500) -->
-            <div class="relative w-full max-w-4xl mx-auto my-3 flex flex-col items-center justify-center" style="overflow: visible;">
-              <svg id="sim-svg-stage" viewBox="0 0 1000 500" class="w-full h-auto max-w-full block" style="overflow: visible;">
-                <defs>
-                  <radialGradient id="sim-ground-shadow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#0f172a" stop-opacity="0.30" />
-                    <stop offset="60%" stop-color="#0f172a" stop-opacity="0.10" />
-                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
-                  </radialGradient>
-                  <linearGradient id="sim-spoke-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#f8fafc" />
-                    <stop offset="45%" stop-color="#cbd5e1" />
-                    <stop offset="100%" stop-color="#94a3b8" />
-                  </linearGradient>
-                  <radialGradient id="sim-tire-rubber" cx="35%" cy="35%" r="65%">
-                    <stop offset="0%" stop-color="#2a2e36" />
-                    <stop offset="70%" stop-color="#181a1f" />
-                    <stop offset="100%" stop-color="#0e1014" />
-                  </radialGradient>
-                  <!-- Recorte das caixas de roda: o pneu só aparece dentro do arco do para-lama
-                       (e abaixo da linha do centro). Os shapes sobem junto com a carroceria via JS,
-                       então um pneu grande sem lift fica "cortado" pelo para-lama = raspagem. -->
-                  <clipPath id="sim-clip-front" clipPathUnits="userSpaceOnUse">
-                    <circle class="sim-arch-shape" cx="250" cy="358" r="92" />
-                    <rect class="sim-arch-shape" x="150" y="358" width="200" height="142" />
-                  </clipPath>
-                  <clipPath id="sim-clip-rear" clipPathUnits="userSpaceOnUse">
-                    <circle class="sim-arch-shape" cx="818" cy="354" r="88" />
-                    <rect class="sim-arch-shape" x="725" y="354" width="186" height="146" />
-                  </clipPath>
-                </defs>
-
-                <!-- ===== VISTA LATERAL (foto real + rodas vetoriais) ===== -->
-                <g id="sim-view-side">
-                <!-- Sombra suave no solo sob as rodas -->
-                <ellipse cx="535" cy="426" rx="420" ry="12" fill="url(#sim-ground-shadow)" />
-
-                <!-- CAMADA 1: A foto da carroceria (JPG opaco) — fica ATRÁS das rodas e sobe com o Lift -->
-                <g id="sim-layer-3-body" class="transition-transform duration-300 ease-out" transform="translate(0, 0)">
-                  <image
-                    id="sim-car-base-img"
-                    href="public/tracker-carroceria.jpg"
-                    xlink:href="public/tracker-carroceria.jpg"
-                    x="0"
-                    y="0"
-                    width="1000"
-                    height="500"
-                    preserveAspectRatio="xMidYMid meet"
-                  />
-                </g>
-
-                <!-- CAMADA 2: As duas rodas vetoriais POR CIMA da foto, recortadas pelo arco da caixa de roda -->
-                <g id="sim-layer-2-wheels">
-                  <g clip-path="url(#sim-clip-front)">
-                    <g id="sim-dyn-wheel-front" class="transition-transform duration-300 ease-out" transform="translate(250, 350)">
-                      <!-- Injetado dinamicamente via JS -->
-                    </g>
-                  </g>
-                  <g clip-path="url(#sim-clip-rear)">
-                    <g id="sim-dyn-wheel-rear" class="transition-transform duration-300 ease-out" transform="translate(818, 350)">
-                      <!-- Injetado dinamicamente via JS -->
-                    </g>
-                  </g>
-                </g>
-
-                <!-- Indicador de Ponto de Raspagem -->
-                <g id="sim-rub-hotspot" class="hidden" transform="translate(195, 340)">
-                  <circle cx="0" cy="0" r="14" fill="#ef4444" opacity="0.3" class="animate-ping" />
-                  <circle cx="0" cy="0" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
-                </g>
-                </g>
-
-                <!-- ===== VISTAS FRONTAL / TRASEIRA (ilustração vetorial em escala, gerada via JS) ===== -->
-                <g id="sim-view-frontrear" style="display: none;"></g>
-              </svg>
-            </div>
-
-            <!-- Linha do Solo / Asfalto -->
-            <div class="sim-ground-line"></div>
-
-            <!-- Legenda Inferior de Vão Livre Real -->
-            <div class="flex items-center justify-between text-xs text-slate-600 pt-2 z-20 border-t border-slate-300">
-              <span class="font-bold flex items-center gap-1.5">
-                <i data-lucide="ruler" class="w-4 h-4 text-amber-600"></i>
-                Vão Livre do Solo: <strong id="stage-clearance-cm" class="text-slate-950 font-black text-sm">23,6 cm</strong>
-                <span id="stage-clearance-diff" class="text-emerald-700 font-bold text-xs">(+4,1 cm vs fábrica)</span>
-              </span>
-
-              <span id="stage-view-caption" class="text-[11px] text-slate-500 hidden sm:inline">
-                Fotografia real com aro original Suzuki/GM e elevação proporcional precisa
-              </span>
-            </div>
-
+        <div class="corpo">
+          <p id="sim-falha" class="aviso" hidden>Não foi possível carregar o simulador neste aparelho. Atualize a página ou tente em outro navegador.</p>
+          <div class="op">
+            <fieldset><legend>Medida do pneu, aro 16</legend><div class="g"><button data-op="medida" data-v="235/60">235/60</button><button data-op="medida" data-v="215/70">215/70</button><button data-op="medida" data-v="225/70">225/70</button><button data-op="medida" data-v="235/70">235/70</button><button data-op="medida" data-v="225/75">225/75</button></div></fieldset>
+            <fieldset><legend>Tipo de pneu</legend><div class="g"><button data-op="tipo" data-v="ht">Asfalto</button><button data-op="tipo" data-v="at">Misto AT</button><button data-op="tipo" data-v="mt">Lama MUD</button></div></fieldset>
+            <fieldset><legend>Lift</legend><div class="g"><button data-op="lift" data-v="0">Sem lift</button><button data-op="lift" data-v="1">1 pol</button><button data-op="lift" data-v="2">2 pol</button></div></fieldset>
+          </div>
+          <div class="est"><label for="esterco">Esterçar a roda dianteira</label><input id="esterco" type="range" min="-32" max="32" value="0"></div>
+          <div class="duo">
+            <section>
+              <div id="veredito" aria-live="polite"><p id="v-titulo"></p><p id="v-texto"></p></div>
+              <dl>
+        <div><dt>Carroceria sobe</dt><dd id="m-altura"></dd></div>
+        <div><dt>Vão sob o diferencial<small>original 19,5 cm; só o pneu muda</small></dt><dd id="m-vao"></dd></div>
+        <div><dt>Pneu dianteiro ao para-lama<small>do topo do pneu, carro parado</small></dt><dd id="m-frente"></dd></div>
+        <div><dt>Pneu traseiro ao para-lama<small>do topo do pneu, carro parado</small></dt><dd id="m-tras"></dd></div>
+        <div><dt>Pneu dianteiro à lateral da caixa<small>o lift não muda essa</small></dt><dd id="m-lat"></dd></div>
+        <div><dt>Pneu traseiro ao para-choque<small>o lift não muda essa</small></dt><dd id="m-ar"></dd></div>
+        <div><dt>Velocidade real<small>com o painel calibrado marcando 100</small></dt><dd id="m-vel"></dd></div>
+      </dl>
+              <p class="aviso"><b>Use como dica, não como garantia.</b> Cada carro tem suas modificações, desgaste e regulagem. Confira as folgas no seu, com a roda esterçada, antes de comprar pneu ou lift.</p>
+              <p class="obs">Folgas medidas numa Tracker com 235/60 R16 e lift de 1 polegada, em chão de terra. As outras são calculadas a partir dela e arredondadas para baixo.</p>
+            </section>
+            <section>
+              <canvas id="cena-pneu" tabindex="0" role="img" aria-label="Pneu em 3D. Arraste ou use as setas para girar"></canvas>
+              <h2 id="p-nome"></h2><p id="p-desc" class="text-sm mt-1"></p><p class="obs">Arraste o pneu para girar.</p>
+            </section>
+          </div>
+          <div class="pede" id="pede" hidden>
+            <h2 id="pede-titulo"></h2>
+            <ul id="pede-lista"></ul>
+            <button id="sim-recipe-jump-btn" class="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-lg transition">Ver peças de suspensão</button>
           </div>
         </div>
-
-        <!-- PAINEL DE TELEMETRIA TÉCNICA E FUNCIONALIDADE DO CARRO -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-          
-          <!-- Card 1: Vão Livre do Diferencial Traseiro -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Diferencial Traseiro</span>
-            <div class="mt-1 flex items-baseline gap-1.5">
-              <strong id="telemetry-diff-height" class="text-xl font-black text-slate-900">21,1 cm</strong>
-              <span id="telemetry-diff-gain" class="text-xs font-bold text-emerald-600">+1,6 cm</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1 leading-snug">
-              Eixo rígido: só sobe pelo raio do pneu. Calço de mola não altera esta medida.
-            </p>
-          </div>
-
-          <!-- Card 2: Vão Livre da Carroceria / Ventre -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Vão Livre do Chassi</span>
-            <div class="mt-1 flex items-baseline gap-1.5">
-              <strong id="telemetry-chassis-height" class="text-xl font-black text-slate-900">23,6 cm</strong>
-              <span id="telemetry-chassis-gain" class="text-xs font-bold text-emerald-600">+4,1 cm</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1 leading-snug">
-              Evita que a viatura encalhe pelo ventre em cristas, pedras e facões de erosão.
-            </p>
-          </div>
-
-          <!-- Card 3: Erro de Velocímetro & Relação -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Velocímetro & Relação</span>
-            <div class="mt-1 flex items-baseline gap-1.5">
-              <strong id="telemetry-speedo-err" class="text-xl font-black text-amber-600">+4,8%</strong>
-              <span id="telemetry-rpm-at100" class="text-xs font-bold text-slate-600">~2.815 RPM em 5ª</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1 leading-snug" id="telemetry-speedo-detail">
-              A 100 km/h no painel, sua velocidade real será 104,8 km/h.
-            </p>
-          </div>
-
-          <!-- Card 4: Diagnóstico de Raspagem -->
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Raspagem na Caixa</span>
-            <div class="mt-1">
-              <strong id="telemetry-rub-status" class="text-sm font-black text-emerald-700 block">🟢 Totalmente Livre</strong>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1 leading-snug" id="telemetry-rub-detail">
-              Com Lift 1" e 225/70/16, o pneu esterça 100% livre em batentes e parabarros.
-            </p>
-          </div>
-
-        </div>
-
-        <!-- PAINEL AVANÇADO DE ENGENHARIA DE SUSPENSÃO (CALÇOS, CAMBAGEM E PANHARD) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 text-xs">
-          
-          <!-- Item 1: Calços Dianteiro e Traseiro -->
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Calços em Nylon/PU</span>
-              <span id="eng-badge-lift" class="bg-amber-100 text-amber-900 font-extrabold text-[10px] px-2 py-0.5 rounded-full">Lift 1" (25mm)</span>
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-slate-700">
-                <span>Torre Dianteira (McPherson):</span>
-                <strong id="eng-spacer-front" class="text-slate-900 font-bold">19 mm (3/4")</strong>
-              </div>
-              <div class="flex justify-between text-slate-700">
-                <span>Mola Traseira (Eixo Rígido):</span>
-                <strong id="eng-spacer-rear" class="text-slate-900 font-bold">25 mm (1")</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- Item 2: Cambagem Dianteira -->
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Cambagem Dianteira (Camber)</span>
-              <span id="eng-camber-deg" class="text-emerald-700 font-extrabold text-[10px]">+0.8°</span>
-            </div>
-            <p id="eng-camber-sol" class="text-slate-600 text-[11px] leading-snug">
-              Ajustável na folga dos parafusos originais da manga de eixo (sem custo de excêntrico).
-            </p>
-          </div>
-
-          <!-- Item 3: Amortecedores & Panhard Traseira -->
-          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Amortecedor & Panhard</span>
-              <span id="eng-panhard-status" class="text-slate-700 font-bold text-[10px]">Alinhado</span>
-            </div>
-            <p id="eng-shock-req" class="text-slate-600 text-[11px] leading-snug">
-              Amortecedores originais atendem bem. Eixo centrado sem deslocamento lateral.
-            </p>
-          </div>
-
-        </div>
-
-        <!-- RECOMENDAÇÃO DE PEÇAS PARA ESTA COMBINAÇÃO EXATA -->
-        <div class="mt-6 p-5 bg-amber-50/70 border border-amber-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <span class="text-[11px] font-black uppercase tracking-wider text-amber-900 block">
-              Receita de Peças Recomendada para Este Setup:
-            </span>
-            <p id="telemetry-parts-recipe" class="text-xs font-semibold text-slate-800 mt-0.5">
-              Calços dianteiros de 19mm em PU + Calços traseiros de 25mm. Amortecedores originais atendem bem.
-            </p>
-          </div>
-
-          <button id="sim-recipe-jump-btn" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-lg transition whitespace-nowrap shadow-sm">
-            Ver Peças no Catálogo
-          </button>
-        </div>
-
       </div>
 
       <!-- TABELA OFICIAL DE FLUIDOS & TORQUES (MANTIDA CLEAN ABAIXO) -->
@@ -1065,9 +817,9 @@
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
       <div>
         <div class="text-slate-950 font-black text-sm mb-1 flex items-center justify-center md:justify-start gap-2">
-          <span>TRACKER / GRAND VITARA OVERLAND HUB</span>
+          <span>255Garage</span>
         </div>
-        <p>Iniciativa colaborativa e sem fins lucrativos dedicada à preservação dos modelos 2.0 16V (J20A).</p>
+        <p>Projeto independente, sem vínculo com montadoras. Marcas e modelos são citados apenas para indicar compatibilidade.</p>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-6 font-semibold text-slate-600">
@@ -1090,5 +842,6 @@
 
   <!-- Script Principal Clean com Simulador Visual Interativo -->
   <script src="js/app.js"></script>
+  <script src="js/simulador3d.js"></script>
 </body>
 </html>

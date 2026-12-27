@@ -7,7 +7,7 @@ window.GUIDES_DATA = [
     readTime: "8 min de leitura",
     difficulty: "Intermediária",
     costEstimate: "R$ 600 a R$ 1.200 (Faça você mesmo ou mecânico amigo)",
-    summary: "Como erguer sua Tracker ou Grand Vitara em 50mm para rodar com pneus 225/75 R16, 235/70 R16 ou até 245/70 sem raspar, mantendo estabilidade e conforto.",
+    summary: "Como erguer sua Tracker ou Grand Vitara em 50mm para rodar com pneus 235/70 R16 ou 225/75 R16, mantendo estabilidade e conforto.",
     steps: [
       {
         title: "1. Suspensão Dianteira (Calços de 38mm ou Molas de Santana)",

@@ -1,42 +1,19 @@
-# 🚙 Tracker & Grand Vitara Overland Hub (J20A 2.0 16V)
+# 255Garage: Tracker & Grand Vitara 4x4 (J20A 2.0 16V)
 
 Portal com design **estiloso, limpo e espaçoso**, inspirado no padrão estético da **TopoAK Overland**, focado em **Chevrolet Tracker 2.0 16V (2001-2009)** e **Suzuki Grand Vitara SQ420 (1998-2005)** com motor japonês **Suzuki J20A DOHC**.
 
 ---
 
-## 🛞 Simulador Visual Interativo de Pneus & Lift (Stance 4x4)
+## Simulador de pneu e lift
 
-O simulador permite visualizar a postura e o impacto mecânico real no veículo em tempo real:
+Rodas em 3D (Three.js) sobre fotos reais da Tracker, de lado, frente e traseira.
 
-1. **Escolha da Viatura:**
-   - **Chevrolet Tracker 2.0 16V** (Verde Floresta com milhas redondos e grade GM)
-   - **Suzuki Grand Vitara SQ420** (Azul Metálico Bicolor com saias cinzas)
+- **Medidas, aro 16:** 235/60 (original), 215/70, 225/70, 235/70 e 225/75
+- **Tipos de pneu:** asfalto, misto AT e lama MUD
+- **Lift:** sem lift, 1 polegada e 2 polegadas
+- **Folgas:** calculadas a partir da medição feita numa Tracker com 235/60 R16 e lift de 1 polegada (constante `MEDIDO` em `js/simulador3d.js`), sempre arredondadas para baixo
 
-2. **Altura de Lift de Suspensão:**
-   - `0" (Original)`
-   - `1" (25mm)` *(Exemplo consagrado para uso misto)*
-   - `2" (50mm)` *(A altura reina das expedições)*
-   - `2.5" (65mm)` *(Trilha pesada)*
-
-3. **Medidas de Pneus Compatíveis:**
-   - `235/60 R16` (Original 27.1")
-   - `215/70 R16` (Overland Leve 27.9")
-   - `225/70 R16` (Intermediário 28.4" - Equilíbrio perfeito com Lift 1")
-   - `225/75 R16` (Clássico do Lift 2" 29.3")
-   - `235/70 R16` (Robusto 29.0")
-   - `245/75 R16` (Extremo 30.5")
-
-4. **Desenho da Banda de Rodagem:**
-   - `H/T (Asfalto)`
-   - `A/T (All-Terrain - Uso Misto)`
-   - `M/T (Mud-Terrain - Cravos de Lama)`
-
-5. **Dinâmica Visual em Tempo Real:**
-   - A carroceria **ergue-se fisicamente** com o lift selecionado.
-   - As rodas **crescem em diâmetro real proporcional** ao pneu escolhido.
-   - Indicação de **vão livre do solo** em centímetros e polegadas.
-   - **Ponto de Alerta de Raspagem (Hotspot):** Mostra se a combinação raspa ou não na caixa de roda/para-choque dianteiro.
-   - **Telemetria Completa:** Vão livre do diferencial traseiro, vão livre do chassi, erro real de velocímetro e receita de peças necessárias com atalho para o catálogo.
+Arquivos: `js/simulador3d.js`, `js/simulador-fotos.js` e `css/simulador3d.css`.
 
 ---
 
@@ -58,7 +35,7 @@ O site é organizado em vistas dedicadas sem aglomeração de conteúdo:
    - Passo a passo detalhado de suspensão (amortecedores de Omega Suprema) e solução da bombinha do 4x4.
 
 4. **Simulador de Pneus & Fluidos:**
-   - O simulador visual no topo + tabela oficial de óleos (câmbio manual exige GL-4) e torques.
+   - O simulador no topo + tabela oficial de óleos (câmbio manual exige GL-4) e torques.
 
 5. **Onde Comprar:**
    - Fornecedores especializados com reputação da comunidade (Suzucar, Tração Offroad, ML).
@@ -70,4 +47,4 @@ O site é organizado em vistas dedicadas sem aglomeração de conteúdo:
 
 ## Como abrir
 
-Abra o arquivo `index.html` no navegador.
+Abra o arquivo `index.html` no navegador. O site é estático e não precisa de instalação.
