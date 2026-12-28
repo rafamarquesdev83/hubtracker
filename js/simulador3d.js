@@ -16,10 +16,13 @@
     "235/70": { largura: 235, perfil: 70 }, "225/75": { largura: 225, perfil: 75 }
   };
   const TIPOS = {
-    ht: { nome: "Asfalto", texto: "HIGHWAY  H/T", sulco: 8, passos: 84, desc: "Quatro canais retos e cortes finos. Silencioso e firme no asfalto, sem mordida na lama." },
-    at: { nome: "Misto AT", texto: "ALL TERRAIN  A/T", sulco: 11, passos: 50, desc: "Blocos médios encaixados. Roda bem no asfalto e encara terra e cascalho." },
-    mt: { nome: "Lama MUD", texto: "MUD TERRAIN  M/T", sulco: 17, passos: 34, desc: "Blocos grandes e bem afastados, com garras na lateral. Limpa a lama, mas ronca no asfalto." }
+    ht: { nome: "Asfalto", texto: "HIGHWAY  H/T", sulco: 8, desc: "Quatro canais retos e cortes finos. Silencioso e firme no asfalto, sem mordida na lama." },
+    at: { nome: "Misto AT", texto: "ALL TERRAIN  A/T", sulco: 11, desc: "Blocos médios encaixados. Roda bem no asfalto e encara terra e cascalho." },
+    mt: { nome: "Lama MUD", texto: "MUD TERRAIN  M/T", sulco: 17, desc: "Blocos grandes e bem afastados, com garras na lateral. Limpa a lama, mas ronca no asfalto." }
   };
+  // Desenho da banda por tipo e medida: a original usa um, as mais altas usam outro
+  const DESENHOS = { ht1: { passos: 84 }, ht2: { passos: 62 }, at1: { passos: 46 }, at2: { passos: 44 }, mt: { passos: 34 } };
+  const desenho = (medida, tipo) => (tipo === "mt" ? "mt" : tipo + (medida === ORIGINAL ? 1 : 2));
   const ARO = 16 * 25.4;
   const raioPneu = (m) => ARO / 2 + (PNEUS[m].largura * PNEUS[m].perfil) / 100;
   const R0 = raioPneu(ORIGINAL);
@@ -78,10 +81,10 @@
   }
 
   // Bloco da banda: grade 6 x n com chanfro, dobrada sobre o perfil do pneu
-  function bloco(pos, P, passo, t0, t1, esq, dir, alt, fino) {
+  function bloco(pos, P, passo, t0, t1, esq, dir, alt, fino, malha = 9) {
     if (t1 < t0) [t0, t1] = [t1, t0];
     const ch = Math.min(1.6, alt * 0.3), cl = fino === undefined ? ch : fino; // cl: chanfro nos cortes laterais
-    const n = Math.max(2, Math.ceil((t1 - t0) / 9));
+    const n = Math.max(2, Math.ceil((t1 - t0) / malha));
     const linhas = [[t0, 0], [t0, alt - ch]];
     for (let i = 0; i <= n; i++) linhas.push([t0 + ch + ((t1 - t0 - 2 * ch) * i) / n, alt]);
     linhas.push([t1, alt - ch], [t1, 0]);
@@ -102,7 +105,7 @@
 
   function banda(medida, tipo) {
     const P = perfil(medida, tipo);
-    const { passos, sulco } = TIPOS[tipo];
+    const { sulco } = TIPOS[tipo], tema = desenho(medida, tipo), { passos } = DESENHOS[tema];
     const p = (TAU * P.R) / passos;
     const O = P.ombro;
     const pos = [];
@@ -112,7 +115,51 @@
       const f = (t) => (t - m) * inc + zig * (1 - Math.abs(t - m) / w);
       bloco(pos, P, p, t0, t1, (t) => s0 * p + folga / 2 + f(t), (t) => s1 * p - folga / 2 + f(t), alt, fino);
     };
-    if (tipo === "ht") {
+    // Bloco com cortes finos em zigue-zague. o: inc, folga, cortes, hex (pontas), fEsq/fDir (inclinação própria de cada lado)
+    const Z = (t0, t1, s0, s1, o = {}) => {
+      if (t1 < t0) [t0, t1] = [t1, t0];
+      const { inc = 0, folga = 2, cortes = 0, hex = 0, amp = 1.7, h = sulco } = o, m = (t0 + t1) / 2, w = (t1 - t0) / 2;
+      const onda = (t) => amp * (Math.abs((((t - t0) / 4.5) % 2 + 2) % 2 - 1) * 2 - 1);
+      const lado = (i) => (t) => {
+        const k = i / (cortes + 1), ponta = hex * (1 - Math.abs(t - m) / w) * (2 * k - 1);
+        const a = s0 * p + folga / 2 + (t - m) * (o.fEsq ?? inc), b = s1 * p - folga / 2 + (t - m) * (o.fDir ?? inc);
+        return a + (b - a) * k + ponta + (i > 0 && i <= cortes ? onda(t) : 0);
+      };
+      for (let i = 0; i <= cortes; i++) {
+        const e = lado(i), d = lado(i + 1);
+        bloco(pos, P, p, t0, t1, (t) => e(t) + (i ? 0.55 : 0), (t) => d(t) - (i < cortes ? 0.55 : 0), h, cortes ? 0.4 : 1.2, cortes ? 4.5 : 9);
+      }
+    };
+    if (tema === "ht2") {
+      // Asfalto de uso misto leve: centro com cortes alternados, faixas em degrau e ombros com cortes retos
+      const c = O * 0.14, m0 = O * 0.2, o0 = O * 0.66;
+      Z(-c, c, 0, 0.5, { fEsq: 0, fDir: 0.55, folga: 1.8 }); Z(-c, c, 0.5, 1, { fEsq: 0.55, fDir: 0, folga: 1.8 });
+      for (const s of [-1, 1]) {
+        const d = s > 0 ? 0 : 0.5;
+        Z(s * m0, s * O * 0.6, d, d + 0.5, { inc: 0.3, folga: 2.4, cortes: 1 });
+        Z(s * m0, s * O * 0.53, d + 0.5, d + 1, { inc: 0.3, folga: 2.4, cortes: 1 });
+        Z(s * o0, s * (O + 24), d, d + 0.5, { inc: 0.08 * s, folga: 2.2, cortes: 1, amp: 0.9 });
+        Z(s * o0, s * (O + 24), d + 0.5, d + 1, { inc: 0.08 * s, folga: 2.2, cortes: 1, amp: 0.9 });
+      }
+    } else if (tema === "at1") {
+      // Misto 1: centro em escada, blocos diagonais e canais sinuosos, ombros quadrados
+      Z(-O * 0.25, O * 0.03, 0, 0.86, { inc: 0.12, folga: 3, cortes: 2 }); Z(-O * 0.03, O * 0.25, 0.3, 1.16, { inc: 0.12, folga: 3, cortes: 2 });
+      for (const s of [-1, 1]) {
+        const d = s > 0 ? 0.1 : 0.45;
+        Z(s * O * 0.33, s * O * 0.63, d, d + 0.8, { inc: 0.85, folga: 3, cortes: 2 });
+        Z(s * O * 0.71, s * (O + 27), d + 0.25, d + 1.1, { inc: 0.12 * s, folga: 3, cortes: 1, amp: 2.4 });
+        Z(s * (O + 31), s * (O + 47), d + 0.4, d + 0.95, { h: 4 });
+      }
+    } else if (tema === "at2") {
+      // Misto 2: centro em blocos de seis lados, faixas bem inclinadas e garras que descem pelo ombro
+      Z(-O * 0.17, O * 0.17, 0, 0.9, { folga: 2, cortes: 2, hex: 5 });
+      for (const s of [-1, 1]) {
+        const d = s > 0 ? 0.2 : 0.6;
+        Z(s * O * 0.24, s * O * 0.6, d, d + 0.76, { inc: 0.7, folga: 2, cortes: 2 });
+        Z(s * O * 0.68, s * (O + 38), d + 0.3, d + 1.04, { inc: 0.2 * s, folga: 2, cortes: 2 });
+        Z(s * (O + 44), s * (O + 56), d + 0.35, d + 0.62, { h: 3, inc: 0.6 }); Z(s * (O + 44), s * (O + 56), d + 0.85, d + 1.12, { h: 3, inc: -0.6 });
+      }
+    } else if (tema === "ht1") {
       // Asfalto: 4 canais retos, faixa central contínua, faixas do meio e ombros com cortes finos
       const c = O * 0.13, m0 = O * 0.23, m1 = O * 0.52, o0 = O * 0.63, o1 = O * 0.78;
       B(-c, c, 0, 1, 0, 0, sulco, 0, 0);
@@ -122,19 +169,6 @@
         B(s * o0, s * (o1 - 0.8), 0, 1, 0, 0, sulco, 0, 0);
         B(s * (o1 + 0.8), s * (O + 24), d, d + 0.5, 1.1, 0.1 * s, sulco, 0, 0.3);
         B(s * (o1 + 0.8), s * (O + 24), d + 0.5, d + 1, 1.9, 0.1 * s, sulco, 0, 0.3);
-      }
-    } else if (tipo === "at") {
-      const c = O * 0.2, m0 = O * 0.27, m1 = O * 0.62, s0 = O * 0.7;
-      B(-c, c, 0, 0.44, 1.2, 0.35, sulco, 4);
-      B(-c, c, 0.44, 0.86, 1.2, 0.35, sulco, 4);
-      for (const s of [-1, 1]) {
-        const d = s > 0 ? 0.3 : 0.55;
-        B(s * m0, s * m1, d, d + 0.42, 1.2, -0.3 * s, sulco, -4 * s);
-        B(s * m0, s * m1, d + 0.42, d + 0.82, 1.2, -0.3 * s, sulco, -4 * s);
-        const e = s > 0 ? 0 : 0.25;
-        B(s * s0, s * (O + 34), e, e + 0.4, 1.2, 0.08 * s);
-        B(s * s0, s * (O + 20), e + 0.4, e + 0.78, 1.2, 0.08 * s);
-        B(s * (O + 26), s * (O + 42), e + 0.48, e + 0.72, 0, 0, 4);
       }
     } else {
       const s0 = O * 0.6;
@@ -254,7 +288,7 @@
   }
 
   function calcar(c, roda, medida, tipo) {
-    const m = modelo(medida, tipo), pneu = roda.userData.pneu, n = TIPOS[tipo].passos;
+    const m = modelo(medida, tipo), pneu = roda.userData.pneu, n = DESENHOS[desenho(medida, tipo)].passos;
     while (pneu.children.length) pneu.remove(pneu.children[0]);
     pneu.add(new T.Mesh(m.carcaca, c.mats.borracha), new T.Mesh(m.sulcos, c.mats.furo));
     m.friso.forEach((f) => pneu.add(new T.Mesh(f, c.mats.borracha)));
