@@ -214,7 +214,7 @@
     const mats = {
       borracha: new T.MeshStandardMaterial({ color: 0x232425, roughness: 0.84, metalness: 0, envMapIntensity: 0.75, side: T.DoubleSide }),
       bloco: new T.MeshStandardMaterial({ color: 0x2b2d2e, roughness: 0.78, metalness: 0, envMapIntensity: 0.85, flatShading: true, side: T.DoubleSide }),
-      liga: new T.MeshStandardMaterial({ color: 0xb4b8bb, roughness: 0.4, metalness: 0.85, envMapIntensity: 0.8, side: T.DoubleSide }),
+      liga: new T.MeshStandardMaterial({ color: 0xcdcfd0, roughness: 0.42, metalness: 0.75, envMapIntensity: 0.9, side: T.DoubleSide }),
       grafite: new T.MeshStandardMaterial({ color: 0x63686c, roughness: 0.32, metalness: 0.9, envMapIntensity: 1.1, side: T.DoubleSide }),
       preta: new T.MeshStandardMaterial({ color: 0x26282a, roughness: 0.3, metalness: 0.35, envMapIntensity: 1.3, side: T.DoubleSide }),
       fundo: new T.MeshStandardMaterial({ color: 0x141516, roughness: 0.8, metalness: 0.2, envMapIntensity: 0.25, side: T.DoubleSide }),
