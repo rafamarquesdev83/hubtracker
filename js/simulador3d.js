@@ -50,7 +50,7 @@
     return ["ok", "Combinação recomendada", "É o padrão para este carro. Pode pedir ajuste no parabarro, e atrás o pneu fica perto do para-choque. Confira essa folga antes de comprar."];
   }
 
-  const estado = { medida: "235/70", tipo: "at", lift: 2, esterco: 0, vista: "lado" };
+  const estado = { medida: "235/70", tipo: "at", lift: 2, esterco: 0, vista: "lado", roda: "original" };
 
   // ---------- Perfil do pneu ----------
   // Meia seção, do centro da banda até o talão, por comprimento de arco
@@ -191,33 +191,8 @@
     return { g, tex };
   }
 
-  // ---------- Roda de liga, 5 raios ----------
-  const geoRoda = (() => {
-    const r = ARO / 2;
-    const barril = torno([[r + 9, -92], [r + 2, -86], [r - 8, -60], [r - 22, 0], [r - 12, 60], [r - 4, 84], [r + 9, 90], [r + 9, 95], [r - 3, 95], [r - 10, 82], [r - 16, 60], [r - 26, 0], [r - 12, -60], [r - 2, -92]]);
-    const s = new T.Shape(); s.absarc(0, 0, r - 7, 0, TAU);
-    for (let k = 0; k < 5; k++) {
-      const m = (k * TAU) / 5 + TAU / 20 + TAU / 10, h = new T.Path();
-      const pt = (rr, da) => [rr * Math.cos(m + da), rr * Math.sin(m + da)];
-      h.moveTo(...pt(80, -0.18));
-      h.lineTo(...pt(r - 34, -0.44));
-      h.quadraticCurveTo(...pt(r - 21, -0.45), ...pt(r - 21, -0.36));
-      h.absarc(0, 0, r - 21, m - 0.36, m + 0.36, false);
-      h.quadraticCurveTo(...pt(r - 21, 0.45), ...pt(r - 34, 0.44));
-      h.lineTo(...pt(80, 0.18));
-      h.quadraticCurveTo(...pt(70, 0), ...pt(80, -0.18));
-      s.holes.push(h);
-    }
-    const face = new T.ExtrudeGeometry(s, { depth: 20, bevelEnabled: true, bevelThickness: 7, bevelSize: 5, bevelSegments: 3, curveSegments: 40 });
-    // face levemente côncava
-    const a = face.attributes.position;
-    for (let i = 0; i < a.count; i++) { const q = Math.hypot(a.getX(i), a.getY(i)) / r; a.setZ(i, a.getZ(i) + 34 + 20 * q * q); }
-    face.computeVertexNormals();
-    const cubo = torno([[0, 78], [30, 77], [36, 72], [38, 40]], 48);
-    const disco = torno([[60, 8], [142, 8], [142, -14], [60, -14]], 72);
-    const porca = new T.CylinderGeometry(10, 11, 22, 6); porca.rotateX(Math.PI / 2);
-    return { barril, face, cubo, disco, porca };
-  })();
+  // ---------- Rodas (modelos em js/rodas3d.js) ----------
+  const geoRodas = window.RODAS3D.criar(T);
 
   // ---------- Cena com luz de estúdio ----------
   function criarCena(canvas) {
@@ -237,9 +212,13 @@
     cena.environment = pm.fromScene(est, 0.03).texture;
     const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(-600, 1500, 1300); cena.add(sol);
     const mats = {
-      borracha: new T.MeshStandardMaterial({ color: 0x2b2c2d, roughness: 0.82, metalness: 0, envMapIntensity: 0.75, side: T.DoubleSide }),
-      bloco: new T.MeshStandardMaterial({ color: 0x353738, roughness: 0.78, metalness: 0, envMapIntensity: 0.85, flatShading: true, side: T.DoubleSide }),
-      liga: new T.MeshStandardMaterial({ color: 0xb9bdc0, roughness: 0.3, metalness: 0.88, side: T.DoubleSide }),
+      borracha: new T.MeshStandardMaterial({ color: 0x232425, roughness: 0.84, metalness: 0, envMapIntensity: 0.75, side: T.DoubleSide }),
+      bloco: new T.MeshStandardMaterial({ color: 0x2b2d2e, roughness: 0.78, metalness: 0, envMapIntensity: 0.85, flatShading: true, side: T.DoubleSide }),
+      liga: new T.MeshStandardMaterial({ color: 0xb4b8bb, roughness: 0.4, metalness: 0.85, envMapIntensity: 0.8, side: T.DoubleSide }),
+      grafite: new T.MeshStandardMaterial({ color: 0x63686c, roughness: 0.32, metalness: 0.9, envMapIntensity: 1.1, side: T.DoubleSide }),
+      preta: new T.MeshStandardMaterial({ color: 0x26282a, roughness: 0.3, metalness: 0.35, envMapIntensity: 1.3, side: T.DoubleSide }),
+      fundo: new T.MeshStandardMaterial({ color: 0x141516, roughness: 0.8, metalness: 0.2, envMapIntensity: 0.25, side: T.DoubleSide }),
+      disco: new T.MeshStandardMaterial({ color: 0x3f4244, roughness: 0.55, metalness: 0.6, envMapIntensity: 0.3, side: T.DoubleSide }),
       escuro: new T.MeshStandardMaterial({ color: 0x4a4d4f, roughness: 0.45, metalness: 0.85, side: T.DoubleSide }),
       furo: new T.MeshBasicMaterial({ color: 0x0b0c0c })
     };
@@ -248,15 +227,16 @@
   }
 
   function criarRoda(c) {
-    const g = new T.Group(), M = c.mats;
-    const add = (geo, mat) => { const m = new T.Mesh(geo, mat); g.add(m); return m; };
-    add(geoRoda.barril, M.liga); add(geoRoda.face, M.liga); add(geoRoda.cubo, M.escuro); add(geoRoda.disco, M.escuro);
-    for (let k = 0; k < 5; k++) {
-      const a = (k * TAU) / 5 + TAU / 20, m = add(geoRoda.porca, M.escuro);
-      m.position.set(69.85 * Math.cos(a), 69.85 * Math.sin(a), 62);
-    }
+    const g = new T.Group(), aro = new T.Group(); g.add(aro); g.userData.aro = aro;
     const pneu = new T.Group(); g.add(pneu); g.userData.pneu = pneu;
     return g;
+  }
+
+  function montarAro(c, roda, tipo) {
+    const aro = roda.userData.aro;
+    while (aro.children.length) aro.remove(aro.children[0]);
+    for (const [geo, mat, lugares] of geoRodas[tipo])
+      for (const [x, y, z] of lugares || [[0, 0, 0]]) { const m = new T.Mesh(geo, c.mats[mat]); m.position.set(x, y, z); aro.add(m); }
   }
 
   const cache = {};
@@ -308,12 +288,41 @@
     if (nome === "lado") m.position.z = f.pos; else m.position.x = f.pos;
     m.renderOrder = 2; corpo.add(m); planos[nome] = m;
   }
-  // fundo escuro das caixas de roda, por trás dos pneus
+  // Interior da caixa de roda: sempre maior que a abertura da foto, que faz o recorte.
+  // Termina junto com a borda de baixo da carroceria: [centro, meia largura, base à esquerda, base à direita]
+  const pintura = (w, h, desenho) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; desenho(c.getContext("2d"));
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
+  };
   const fundos = new T.Group(); corpo.add(fundos);
-  [[-EIXO, 850], [EIXO - 10, 790]].forEach(([x, w]) => {
-    const f = new T.Mesh(new T.PlaneGeometry(w, 520), carro.mats.furo); f.position.set(x, 545, 520); fundos.add(f);
+  const degrade = pintura(256, 256, (x) => {
+    const g = x.createRadialGradient(128, 150, 40, 128, 150, 128);
+    g.addColorStop(0, "#060707"); g.addColorStop(0.7, "#0b0c0d"); g.addColorStop(1, "#191b1c"); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   });
-  const baixo = new T.Mesh(new T.BoxGeometry(200, 130, 1150), carro.mats.furo); baixo.position.y = 330; corpo.add(baixo);
+  const matFundo = new T.MeshBasicMaterial({ map: degrade, side: T.DoubleSide });
+  // sombra que o para-lama faz em cima do pneu
+  const matSombraPneu = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: pintura(8, 128, (x) => {
+    const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, "rgba(0,0,0,.8)"); g.addColorStop(0.35, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, 8, 128);
+  }) });
+  [[-EIXO, 520, 282, 214], [EIXO - 10, 480, 214, 282]].forEach(([cx, w, e, d]) => {
+    const s = new T.Shape(); s.moveTo(-w, e); s.lineTo(0, e); s.lineTo(0, d); s.lineTo(w, d); s.lineTo(w, 850); s.lineTo(-w, 850);
+    const g = new T.ShapeGeometry(s), p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * w) + 0.5, (p.getY(i) - 214) / 636);
+    const f = new T.Mesh(g, matFundo); f.position.set(cx, 0, 520); fundos.add(f);
+    const m = new T.Mesh(new T.PlaneGeometry(2 * w, 330), matSombraPneu); m.position.set(cx, 640, 895); m.renderOrder = 1; fundos.add(m);
+  });
+  // Por baixo do carro, visto de frente e de trás
+  const baixo = new T.Mesh(new T.PlaneGeometry(1240, 190), new T.MeshBasicMaterial({ transparent: true, map: pintura(512, 80, (x) => {
+    x.filter = "blur(3px)"; x.fillStyle = "#0a0b0b"; x.beginPath(); x.moveTo(6, 0); x.lineTo(506, 0); x.quadraticCurveTo(480, 46, 400, 50); x.quadraticCurveTo(256, 72, 112, 50); x.quadraticCurveTo(32, 46, 6, 0); x.fill();
+  }), side: T.DoubleSide }));
+  baixo.rotation.y = Math.PI / 2; baixo.position.y = 300; corpo.add(baixo);
+  // Eixo rígido traseiro com o diferencial (fica na altura do cubo, não sobe com o lift)
+  const eixoTras = new T.Group(); carro.cena.add(eixoTras);
+  {
+    const tubo = new T.Mesh(new T.CylinderGeometry(38, 38, 1300, 24), carro.mats.fundo); tubo.rotation.x = Math.PI / 2; eixoTras.add(tubo);
+    const dif = new T.Mesh(new T.SphereGeometry(149, 32, 24), carro.mats.fundo); dif.scale.set(0.8, 1, 0.95); eixoTras.add(dif); eixoTras.position.x = EIXO;
+  }
 
   const rodas = [];
   for (const x of [-EIXO, EIXO]) for (const s of [1, -1]) {
@@ -369,9 +378,11 @@
       rodas.forEach((r, i) => { r.position.y = alvo.raio; if (i < 2) r.rotation.y = r.userData.base + (vis.esterco * Math.PI) / 180; });
       const deLado = estado.vista === "lado", ang = VISTAS[estado.vista];
       for (const n in planos) planos[n].visible = n === estado.vista;
-      fundos.visible = deLado; baixo.visible = !deLado; baixo.position.x = estado.vista === "frente" ? -1500 : 1500;
-      // de frente e de trás mostra só o eixo daquele lado
-      rodas.forEach((r, i) => { r.visible = deLado || (estado.vista === "frente" ? i < 2 : i > 1); });
+      fundos.visible = deLado; baixo.visible = !deLado; baixo.position.x = estado.vista === "frente" ? -1300 : 1050;
+      eixoTras.visible = estado.vista === "traseira"; eixoTras.position.y = alvo.raio;
+      matSombraPneu.opacity = 1 - Math.min(1, Math.abs(vis.esterco) / 12) * 0.6;
+      // de lado, só as rodas do lado de cá; de frente e de trás, só o eixo daquele lado
+      rodas.forEach((r, i) => { r.visible = deLado ? i % 2 === 0 : (estado.vista === "frente" ? i < 2 : i > 1); });
       const tg = Math.tan((carro.cam.fov * Math.PI) / 360);
       const dist = Math.max((deLado ? 2250 : 1250) / (tg * carro.cam.aspect), 1160 / tg) + 900;
       carro.cam.position.set(dist * Math.sin(ang), 1000, dist * Math.cos(ang)); carro.cam.lookAt(0, 860, 0);
@@ -392,9 +403,11 @@
 
   // ---------- Painel ----------
   const cm = (mm) => (mm > 0.5 ? "+" : mm < -0.5 ? "−" : "") + (Math.abs(mm) / 10).toFixed(1).replace(".", ",") + " cm";
+  let rodaAtual = "";
   function atualizar(trocouPneu) {
     const { medida, tipo, lift } = estado, R = raioPneu(medida), dr = R - R0, dl = lift * 25.4;
     if (trocouPneu) { rodas.forEach((r) => calcar(carro, r, medida, tipo)); calcar(perto, rodaPerto, medida, tipo); }
+    if (rodaAtual !== estado.roda) { rodaAtual = estado.roda; rodas.forEach((r) => montarAro(carro, r, rodaAtual)); montarAro(perto, rodaPerto, rodaAtual); }
     document.querySelectorAll(".sim3d [data-op]").forEach((b) => b.setAttribute("aria-pressed", String(estado[b.dataset.op]) === b.dataset.v));
     const [nivel, titulo, texto] = veredito(medida, lift);
     $("veredito").dataset.nivel = nivel; $("v-titulo").textContent = titulo; $("v-texto").textContent = texto;
@@ -424,7 +437,7 @@
   document.querySelectorAll(".sim3d [data-op]").forEach((b) => b.addEventListener("click", () => {
     const op = b.dataset.op;
     estado[op] = op === "lift" ? +b.dataset.v : b.dataset.v;
-    atualizar(op !== "lift");
+    atualizar(op === "medida" || op === "tipo");
   }));
   $("esterco").addEventListener("input", (e) => { estado.esterco = +e.target.value; pedir(); });
 
@@ -458,7 +471,7 @@
     const carregar = (src) => new Promise((ok, erro) => {
       const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc);
     });
-    Promise.all([carregar(THREE_URL), carregar("js/simulador-fotos.js")]).then(iniciar).catch((e) => { console.error(e); falhou(); });
+    Promise.all([carregar(THREE_URL), carregar("js/simulador-fotos.js"), carregar("js/rodas3d.js")]).then(iniciar).catch((e) => { console.error(e); falhou(); });
   });
   olho.observe(palco);
 })();

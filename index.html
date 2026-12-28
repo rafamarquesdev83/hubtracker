@@ -620,6 +620,7 @@
             <fieldset><legend>Medida do pneu, aro 16</legend><div class="g"><button data-op="medida" data-v="235/60">235/60</button><button data-op="medida" data-v="215/70">215/70</button><button data-op="medida" data-v="225/70">225/70</button><button data-op="medida" data-v="235/70">235/70</button><button data-op="medida" data-v="225/75">225/75</button></div></fieldset>
             <fieldset><legend>Tipo de pneu</legend><div class="g"><button data-op="tipo" data-v="ht">Asfalto</button><button data-op="tipo" data-v="at">Misto AT</button><button data-op="tipo" data-v="mt">Lama MUD</button></div></fieldset>
             <fieldset><legend>Lift</legend><div class="g"><button data-op="lift" data-v="0">Sem lift</button><button data-op="lift" data-v="1">1 pol</button><button data-op="lift" data-v="2">2 pol</button></div></fieldset>
+            <fieldset class="todo"><legend>Modelo da roda</legend><div class="g"><button data-op="roda" data-v="original">Original</button><button data-op="roda" data-v="aco">Aço preta</button><button data-op="roda" data-v="offroad">Off-road</button></div></fieldset>
           </div>
           <div class="est"><label for="esterco">Esterçar a roda dianteira</label><input id="esterco" type="range" min="-32" max="32" value="0"></div>
           <div class="duo">
@@ -635,7 +636,7 @@
         <div><dt>Velocidade real<small>com o painel calibrado marcando 100</small></dt><dd id="m-vel"></dd></div>
       </dl>
               <p class="aviso"><b>Use como dica, não como garantia.</b> Cada carro tem suas modificações, desgaste e regulagem. Confira as folgas no seu, com a roda esterçada, antes de comprar pneu ou lift.</p>
-              <p class="obs">Folgas medidas numa Tracker com 235/60 R16 e lift de 1 polegada, em chão de terra. As outras são calculadas a partir dela e arredondadas para baixo.</p>
+              <p class="obs">Folgas medidas numa Tracker com 235/60 R16 e lift de 1 polegada, em chão de terra. As outras são calculadas a partir dela e arredondadas para baixo. O modelo da roda muda só o visual: as folgas valem para roda com o mesmo offset (ET) e tala da original.</p>
             </section>
             <section>
               <canvas id="cena-pneu" tabindex="0" role="img" aria-label="Pneu em 3D. Arraste ou use as setas para girar"></canvas>

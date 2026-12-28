@@ -14,7 +14,7 @@
 .sim3d .vistas button[aria-pressed=true] { background: #0f172a; color: #fff; }
 .sim3d .corpo { padding: 20px clamp(16px, 3cqw, 32px) 28px; }
 .sim3d .op { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-.sim3d .op fieldset:first-child { grid-column: 1 / -1; }
+.sim3d .op fieldset:first-child, .sim3d .op .todo { grid-column: 1 / -1; }
 .sim3d legend, .sim3d label { margin-bottom: 6px; font-weight: 700; font-size: 14px; }
 .sim3d .g { display: flex; border: 1px solid var(--lin); border-radius: 10px; overflow: hidden; }
 .sim3d .g button { flex: 1; min-height: 50px; border-left: 1px solid var(--lin); font-size: 16px; font-weight: 700; padding: 4px; }
