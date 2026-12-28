@@ -2,6 +2,9 @@
    Unidade: milímetro. O eixo da roda é o Z; a face externa aponta para +Z. */
 (() => {
   "use strict";
+  // o ?v= do index.html vale também para os arquivos carregados daqui (evita versão antiga no cache)
+  const VERSAO = ((document.currentScript && document.currentScript.src) || "").split("?")[1] || "";
+  const comVersao = (u) => (VERSAO ? u + "?" + VERSAO : u);
   const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 
   function iniciar() {
@@ -21,7 +24,7 @@
     mt: { nome: "Lama MUD", texto: "MUD TERRAIN  M/T", sulco: 17, desc: "Blocos grandes e bem afastados, com garras na lateral. Limpa a lama, mas ronca no asfalto." }
   };
   // Desenho da banda por tipo e medida: a original usa um, as mais altas usam outro
-  const DESENHOS = { ht1: { passos: 84 }, ht2: { passos: 62 }, at1: { passos: 46 }, at2: { passos: 44 }, mt: { passos: 34 } };
+  const DESENHOS = { ht1: { passos: 84 }, ht2: { passos: 62 }, at1: { passos: 46 }, at2: { passos: 44 }, mt: { passos: 27 } };
   const desenho = (medida, tipo) => (tipo === "mt" ? "mt" : tipo + (medida === ORIGINAL ? 1 : 2));
   const ARO = 16 * 25.4;
   const raioPneu = (m) => ARO / 2 + (PNEUS[m].largura * PNEUS[m].perfil) / 100;
@@ -171,14 +174,19 @@
         B(s * (o1 + 0.8), s * (O + 24), d + 0.5, d + 1, 1.9, 0.1 * s, sulco, 0, 0.3);
       }
     } else {
-      const s0 = O * 0.6;
-      B(-O * 0.5, O * 0.06, 0, 0.62, 5, 0.42);
-      B(-O * 0.06, O * 0.5, 0.5, 1.12, 5, 0.42);
+      // Lama: blocos centrais grandes e travados entre si, garras alternadas (lisa e em degraus) que descem pela lateral
+      for (const [t0, t1, d] of [[-0.51, -0.03, 0], [0.03, 0.51, 0.27]]) {
+        Z(O * t0, O * t1, d, d + 0.5, { fEsq: -0.3, fDir: 0.42, folga: 8, cortes: 1, amp: 2.6 });
+        Z(O * (t0 + (d ? 0 : 0.06)), O * (t1 - (d ? 0.06 : 0)), d + 0.5, d + 1, { fEsq: 0.42, fDir: -0.3, folga: 8, cortes: 1, amp: 2.6 });
+      }
       for (const s of [-1, 1]) {
-        const e = s > 0 ? 0.05 : 0.55;
-        B(s * s0, s * (O + 44), e, e + 0.36, 2, 0.1 * s);
-        B(s * s0, s * (O + 28), e + 0.36, e + 0.68, 2, 0.1 * s);
-        B(s * (O + 36), s * (O + 60), e + 0.42, e + 0.66, 0, 0, 7);
+        const d = s > 0 ? 0 : 0.27, i = 0.16 * s;
+        Z(s * O * 0.6, s * (O + 42), d, d + 0.4, { inc: i, folga: 3 });
+        Z(s * O * 0.66, s * (O + 30), d + 0.5, d + 0.63, { inc: i, folga: 1.5, h: sulco * 0.72 });
+        Z(s * O * 0.58, s * (O + 36), d + 0.62, d + 0.78, { inc: i, folga: 1.5 });
+        Z(s * O * 0.66, s * (O + 30), d + 0.77, d + 0.9, { inc: i, folga: 1.5, h: sulco * 0.72 });
+        // pontas das garras na lateral
+        Z(s * (O + 40), s * (O + 58), d + 0.06, d + 0.24, { h: 9, inc: 0.9 }); Z(s * (O + 34), s * (O + 54), d + 0.6, d + 0.76, { h: 8, inc: -0.9 });
       }
     }
     const g = new T.BufferGeometry();
@@ -506,7 +514,7 @@
     const carregar = (src) => new Promise((ok, erro) => {
       const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc);
     });
-    Promise.all([carregar(THREE_URL), carregar("js/simulador-fotos.js"), carregar("js/rodas3d.js")]).then(iniciar).catch((e) => { console.error(e); falhou(); });
+    Promise.all([carregar(THREE_URL), carregar(comVersao("js/simulador-fotos.js")), carregar(comVersao("js/rodas3d.js"))]).then(iniciar).catch((e) => { console.error(e); falhou(); });
   });
   olho.observe(palco);
 })();
