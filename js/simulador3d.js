@@ -16,7 +16,7 @@
     "235/70": { largura: 235, perfil: 70 }, "225/75": { largura: 225, perfil: 75 }
   };
   const TIPOS = {
-    ht: { nome: "Asfalto", texto: "HIGHWAY  H/T", sulco: 8, passos: 72, desc: "Sulcos finos e contínuos. Silencioso e firme no asfalto, sem mordida na lama." },
+    ht: { nome: "Asfalto", texto: "HIGHWAY  H/T", sulco: 8, passos: 84, desc: "Quatro canais retos e cortes finos. Silencioso e firme no asfalto, sem mordida na lama." },
     at: { nome: "Misto AT", texto: "ALL TERRAIN  A/T", sulco: 11, passos: 50, desc: "Blocos médios encaixados. Roda bem no asfalto e encara terra e cascalho." },
     mt: { nome: "Lama MUD", texto: "MUD TERRAIN  M/T", sulco: 17, passos: 34, desc: "Blocos grandes e bem afastados, com garras na lateral. Limpa a lama, mas ronca no asfalto." }
   };
@@ -78,16 +78,16 @@
   }
 
   // Bloco da banda: grade 6 x n com chanfro, dobrada sobre o perfil do pneu
-  function bloco(pos, P, passo, t0, t1, esq, dir, alt) {
+  function bloco(pos, P, passo, t0, t1, esq, dir, alt, fino) {
     if (t1 < t0) [t0, t1] = [t1, t0];
-    const ch = Math.min(1.6, alt * 0.3);
+    const ch = Math.min(1.6, alt * 0.3), cl = fino === undefined ? ch : fino; // cl: chanfro nos cortes laterais
     const n = Math.max(2, Math.ceil((t1 - t0) / 9));
     const linhas = [[t0, 0], [t0, alt - ch]];
     for (let i = 0; i <= n; i++) linhas.push([t0 + ch + ((t1 - t0 - 2 * ch) * i) / n, alt]);
     linhas.push([t1, alt - ch], [t1, 0]);
     const grade = linhas.map(([t, hl]) => {
       const e = esq(t), d = dir(t), p = P.em(t);
-      return [[e - 0.8, 0], [e, alt - ch], [e + ch, alt], [d - ch, alt], [d, alt - ch], [d + 0.8, 0]].map(([s, hc]) => {
+      return [[e - 0.8, 0], [e, alt - cl], [e + cl, alt], [d - cl, alt], [d, alt - cl], [d + 0.8, 0]].map(([s, hc]) => {
         const k = Math.min(hl, hc);
         const r = p.r + p.nr * k, z = p.z + p.nz * k, a = s / P.R;
         return [r * Math.sin(a), r * Math.cos(a), z];
@@ -107,23 +107,21 @@
     const O = P.ombro;
     const pos = [];
     // retângulo inclinado: s0..s1 em fração do passo; inc = deslocamento em mm por mm lateral
-    const B = (t0, t1, s0, s1, folga, inc = 0, alt = sulco, zig = 0) => {
+    const B = (t0, t1, s0, s1, folga, inc = 0, alt = sulco, zig = 0, fino) => {
       const m = (t0 + t1) / 2, w = Math.abs(t1 - t0) / 2;
       const f = (t) => (t - m) * inc + zig * (1 - Math.abs(t - m) / w);
-      bloco(pos, P, p, t0, t1, (t) => s0 * p + folga / 2 + f(t), (t) => s1 * p - folga / 2 + f(t), alt);
+      bloco(pos, P, p, t0, t1, (t) => s0 * p + folga / 2 + f(t), (t) => s1 * p - folga / 2 + f(t), alt, fino);
     };
     if (tipo === "ht") {
-      const g = 4.5, w = (2 * O) / 5;
-      for (let i = -2; i <= 2; i++) {
-        const a = i * w - w / 2 + g, b = i * w + w / 2 - g;
-        if (Math.abs(i) === 2) {
-          const s = Math.sign(i);
-          B(s * (1.5 * w + g), s * (O + 20), 0, 0.5, 1.1, 0.12 * s);
-          B(s * (1.5 * w + g), s * (O + 20), 0.5, 1, 3.2, 0.12 * s);
-        } else {
-          B(a, b, 0, 0.5, i ? 2 : 0.9, i ? 0.45 * i : 0.25);
-          B(a, b, 0.5, 1, 0.9, i ? 0.45 * i : 0.25);
-        }
+      // Asfalto: 4 canais retos, faixa central contínua, faixas do meio e ombros com cortes finos
+      const c = O * 0.13, m0 = O * 0.23, m1 = O * 0.52, o0 = O * 0.63, o1 = O * 0.78;
+      B(-c, c, 0, 1, 0, 0, sulco, 0, 0);
+      for (const s of [-1, 1]) {
+        const d = s > 0 ? 0 : 0.5;
+        B(s * m0, s * m1, d, d + 1, 1.3, 0.22 * s, sulco, 0, 0.35);
+        B(s * o0, s * (o1 - 0.8), 0, 1, 0, 0, sulco, 0, 0);
+        B(s * (o1 + 0.8), s * (O + 24), d, d + 0.5, 1.1, 0.1 * s, sulco, 0, 0.3);
+        B(s * (o1 + 0.8), s * (O + 24), d + 0.5, d + 1, 1.9, 0.1 * s, sulco, 0, 0.3);
       }
     } else if (tipo === "at") {
       const c = O * 0.2, m0 = O * 0.27, m1 = O * 0.62, s0 = O * 0.7;
@@ -212,8 +210,8 @@
     cena.environment = pm.fromScene(est, 0.03).texture;
     const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(-600, 1500, 1300); cena.add(sol);
     const mats = {
-      borracha: new T.MeshStandardMaterial({ color: 0x232425, roughness: 0.84, metalness: 0, envMapIntensity: 0.75, side: T.DoubleSide }),
-      bloco: new T.MeshStandardMaterial({ color: 0x2b2d2e, roughness: 0.78, metalness: 0, envMapIntensity: 0.85, flatShading: true, side: T.DoubleSide }),
+      borracha: new T.MeshStandardMaterial({ color: 0x1c1d1e, roughness: 0.78, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }),
+      bloco: new T.MeshStandardMaterial({ color: 0x212324, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, flatShading: true, side: T.DoubleSide }),
       liga: new T.MeshStandardMaterial({ color: 0xcdcfd0, roughness: 0.42, metalness: 0.75, envMapIntensity: 0.9, side: T.DoubleSide }),
       grafite: new T.MeshStandardMaterial({ color: 0x63686c, roughness: 0.32, metalness: 0.9, envMapIntensity: 1.1, side: T.DoubleSide }),
       preta: new T.MeshStandardMaterial({ color: 0x26282a, roughness: 0.3, metalness: 0.35, envMapIntensity: 1.3, side: T.DoubleSide }),
@@ -249,13 +247,16 @@
     const friso = [0.52, 0.86].map((f) => {
       const q = P.em(P.total * f), t = new T.TorusGeometry(q.r, 1.6, 6, 128); t.translate(0, 0, q.z); return t;
     });
-    return (cache[k] = { g, carcaca: torno(pts, 160), friso, letra: letreiro(P, tipo, medida) });
+    // fundo dos sulcos: faixa preta fosca logo acima da carcaça
+    const sulcos = [];
+    for (let i = -40; i <= 40; i++) { const q = P.em((i / 40) * (P.ombro + 6)); sulcos.push([q.r + q.nr * 0.5, q.z + q.nz * 0.5]); }
+    return (cache[k] = { g, carcaca: torno(pts, 160), sulcos: torno(sulcos, 160), friso, letra: letreiro(P, tipo, medida) });
   }
 
   function calcar(c, roda, medida, tipo) {
     const m = modelo(medida, tipo), pneu = roda.userData.pneu, n = TIPOS[tipo].passos;
     while (pneu.children.length) pneu.remove(pneu.children[0]);
-    pneu.add(new T.Mesh(m.carcaca, c.mats.borracha));
+    pneu.add(new T.Mesh(m.carcaca, c.mats.borracha), new T.Mesh(m.sulcos, c.mats.furo));
     m.friso.forEach((f) => pneu.add(new T.Mesh(f, c.mats.borracha)));
     const inst = new T.InstancedMesh(m.g, c.mats.bloco, n), mt = new T.Matrix4();
     for (let i = 0; i < n; i++) inst.setMatrixAt(i, mt.makeRotationZ((i / n) * TAU));
