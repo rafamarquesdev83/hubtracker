@@ -7,6 +7,10 @@
   const comVersao = (u) => (VERSAO ? u + "?" + VERSAO : u);
   const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 
+  const carregar = (src) => new Promise((ok, erro) => {
+    const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc);
+  });
+
   function iniciar() {
   const T = window.THREE;
   const $ = (id) => document.getElementById(id);
@@ -56,7 +60,7 @@
     return ["ok", "Combinação recomendada", "É o padrão para este carro. Pode pedir ajuste no parabarro, e atrás o pneu fica perto do para-choque. Confira essa folga antes de comprar."];
   }
 
-  const estado = { medida: "235/70", tipo: "at", lift: 2, esterco: 0, vista: "lado", roda: "original" };
+  const estado = { medida: "235/70", tipo: "at", lift: 2, esterco: 0, vista: "lado", roda: "original", cena: "campo" };
 
   // ---------- Perfil do pneu ----------
   // Meia seção, do centro da banda até o talão, por comprimento de arco
@@ -241,16 +245,8 @@
     ren.outputEncoding = T.sRGBEncoding;
     ren.toneMapping = T.NoToneMapping;
     const cena = new T.Scene();
-    const est = new T.Scene();
-    est.background = new T.Color(0x3b4040);
-    const caixa = (cor, w, h, x, y, z) => {
-      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(cor, cor, cor), side: T.DoubleSide }));
-      m.position.set(x, y, z); m.lookAt(0, 0, 0); est.add(m);
-    };
-    caixa(5, 9, 4, 0, 8, 3); caixa(2.6, 3, 7, -8, 2, 4); caixa(1.6, 3, 7, 8, 1, 3); caixa(0.12, 20, 20, 0, -6, 0);
+    const sol = new T.DirectionalLight(0xffffff, 1.2); cena.add(sol);
     const pm = new T.PMREMGenerator(ren);
-    cena.environment = pm.fromScene(est, 0.03).texture;
-    const sol = new T.DirectionalLight(0xffffff, 1.1); sol.position.set(-600, 1500, 1300); cena.add(sol);
     const mats = {
       borracha: new T.MeshStandardMaterial({ color: 0x1c1d1e, roughness: 0.78, metalness: 0, envMapIntensity: 0.5, side: T.DoubleSide }),
       bloco: new T.MeshStandardMaterial({ color: 0x212324, roughness: 0.66, metalness: 0, envMapIntensity: 0.5, flatShading: true, side: T.DoubleSide }),
@@ -263,7 +259,7 @@
       furo: new T.MeshBasicMaterial({ color: 0x0b0c0c })
     };
     Object.values(mats).forEach((m) => m.color.convertSRGBToLinear());
-    return { ren, cena, mats, canvas };
+    return { ren, cena, mats, canvas, sol, pm };
   }
 
   function criarRoda(c) {
@@ -373,17 +369,81 @@
     carro.cena.add(r); rodas.push(r);
   }
 
-  // Sombra de contato
-  const disco = (paradas) => {
-    const c = document.createElement("canvas"); c.width = c.height = 256;
-    const x = c.getContext("2d"), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    paradas.forEach(([o, k]) => g.addColorStop(o, k)); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-    const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; carro.cena.add(m); return m;
+  // ---------- Cenários ----------
+  // sol: direção (o sol fica nas costas de quem olha o carro de lado); chao: [largura, profundidade] do ladrilho em mm
+  const CENAS = {
+    campo: { sol: [-0.25, 0.42, 0.88], forca: 1.25, cor: 0xffecd2, chao: [1500, 7600], horizonte: 181, brilho: 1, grama: 1, perto: "linear-gradient(#a9c3e2, #d6e2ee 46%, #7d9a4a 54%, #5f7a35)" },
+    praia: { sol: [-0.25, 0.85, 0.5], forca: 1.5, cor: 0xfff1dc, chao: [1500, 1500], horizonte: 183, brilho: 0.88, grama: 0, perto: "linear-gradient(#7193b5, #b4c4d0 46%, #c4b591 54%, #aa9871)" }
   };
-  const negro = [[0, "rgba(8,10,9,.85)"], [0.55, "rgba(8,10,9,.6)"], [1, "rgba(8,10,9,0)"]];
-  const sombra = disco(negro); sombra.scale.set(2650, 1300, 1); sombra.renderOrder = -2;
-  rodas.forEach((r) => { const m = disco(negro); m.scale.set(340, 230, 1); m.position.set(r.position.x, 1, r.position.z); m.renderOrder = -1; });
+  const RECUO = 4000;
+  const uni = { fundo: { value: null }, chao: { value: null }, centro: { value: 0.25 }, escala: { value: 1 }, lad: { value: new T.Vector2(1500, 1500) }, hor: { value: 183 }, brilho: { value: 1 }, grama: { value: 0 }, apoio: { value: new T.Vector2(1240, 260) }, area: { value: new T.Vector4(2150, -80, 1750, 0) } };
+  const VERT = "varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }";
+  const CHAO = `
+    uniform sampler2D fundo, chao; uniform float centro, escala, hor, brilho, grama; uniform vec2 lad, apoio; uniform vec4 area; varying vec2 q;
+    // grama: fileiras em pé, cada uma na escala da sua distância, misturadas entre si
+    vec3 fileira(vec2 p, float i){
+      float k = 1000. / pow(1.28, i);
+      k /= 1250.;
+      return texture2DGradEXT(chao, p * k + vec2(i * .37, i * .61), dFdx(p) * k, dFdy(p) * k).rgb;
+    }
+    // câmera virtual a 6 m do carro e 1 m de altura; h = mm abaixo da linha do horizonte
+    vec3 solo(vec2 p, float h){
+      vec3 s;
+      if (grama > .5) { float l = log(h) / log(1.28), i = floor(l); s = mix(fileira(p, i), fileira(p, i + 1.), smoothstep(.15, .85, l - i)); }
+      else { vec2 a = vec2(p.x * 1000. / h, 6000. * 1000. / h) / lad; s = texture2D(chao, a).rgb * .6 + texture2D(chao, a * .29 + .37).rgb * .4; }
+      s *= mix(1., .9, smoothstep(900., 1600., h));
+      // sombra do carro no chão (x e profundidade z em mm) e contato dos pneus
+      float x = p.x * 1000. / h, z = 6.e6 / h - 6000.;
+      float dentro = smoothstep(area.x + 260., area.x - 260., abs(x)) * smoothstep(area.y - 170., area.y + 200., z) * smoothstep(area.z + 700., area.z - 300., z);
+      float d = (abs(p.x) - apoio.x) / apoio.y, pe = exp(-d * d * d * d) * exp(-abs(h - 990.) / 34.);
+      return s * (1. - .74 * dentro) * (1. - .7 * pe);
+    }`;
+  const plano = (frag, ordem, opc) => {
+    const m = new T.Mesh(new T.PlaneGeometry(40000, 20000), new T.ShaderMaterial(Object.assign({ depthTest: false, depthWrite: false, uniforms: uni, vertexShader: VERT, fragmentShader: CHAO + frag, extensions: { derivatives: true, shaderTextureLOD: true } }, opc)));
+    m.renderOrder = ordem; m.frustumCulled = false; m.visible = false; carro.cena.add(m); return m;
+  };
+  const cenario = plano(`
+    void main(){
+      vec2 p = q * escala; float h = max(-p.y, 1.);
+      // a foto tem 1520 px na volta completa; a faixa guarda 200 px de altura
+      vec3 c = texture2D(fundo, vec2(centro + p.x * .105 / 1520., 1. - clamp(hor - p.y * .105, .5, 199.5) / 200.)).rgb;
+      gl_FragColor = vec4(mix(c, solo(p, h), smoothstep(40., 330., h)) * brilho, 1.);
+    }`, -10);
+  // pontas de grama na frente da base do pneu
+  const grama = plano(`
+    void main(){
+      vec2 p = q * escala; float h = max(-p.y, 1.); vec3 s = solo(p, h);
+      float alto = 38. * smoothstep(.22, .62, dot(s, vec3(.3, .6, .1)) + .12 * sin(p.x * .043) * sin(p.x * .117));
+      gl_FragColor = vec4(s * brilho, grama * smoothstep(1004. - alto, 1012. - alto * .6, h) * (1. - smoothstep(1012., 1060., h)));
+    }`, 6, { transparent: true });
+
+  const cenasProntas = {};
+  function prepararCena(nome) {
+    const d = window.CENARIOS[nome], img = (src) => new Promise((ok, erro) => new T.TextureLoader().load(src, ok, undefined, erro));
+    return Promise.all([img(d.luz), img(d.fundo), img(d.chao)]).then(([luz, fundo, chao]) => {
+      luz.encoding = T.sRGBEncoding; luz.mapping = T.EquirectangularReflectionMapping;
+      fundo.wrapS = T.RepeatWrapping; fundo.generateMipmaps = false; fundo.minFilter = T.LinearFilter;
+      chao.wrapS = chao.wrapT = T.RepeatWrapping; chao.anisotropy = 16;
+      const amb = [carro, perto].map((c) => c.pm.fromEquirectangular(luz).texture);
+      luz.dispose();
+      return (cenasProntas[nome] = { fundo, chao, amb });
+    });
+  }
+  let cenaAtual = "";
+  function trocarCena(nome) {
+    if (cenaAtual === nome) return;
+    cenaAtual = nome;
+    const pronta = cenasProntas[nome] || (window.CENARIOS && window.CENARIOS[nome] ? prepararCena(nome) : carregar(comVersao("js/cenario-" + nome + ".js")).then(() => prepararCena(nome)));
+    Promise.resolve(pronta).then((t) => {
+      if (cenaAtual !== nome) return;
+      const c = CENAS[nome];
+      uni.fundo.value = t.fundo; uni.chao.value = t.chao; uni.lad.value.set(c.chao[0], c.chao[1]); uni.hor.value = c.horizonte; uni.brilho.value = c.brilho; uni.grama.value = c.grama;
+      cenario.visible = true; grama.visible = !!c.grama;
+      [carro, perto].forEach((k, i) => { k.cena.environment = t.amb[i]; k.sol.color.set(c.cor); k.sol.intensity = c.forca; k.sol.position.set(...c.sol); });
+      $("cena-pneu").style.background = c.perto;
+      pedir();
+    }).catch((e) => { console.error(e); cenaAtual = ""; });
+  }
 
   const VISTAS = { lado: 0, frente: -Math.PI / 2, traseira: Math.PI / 2 };
 
@@ -427,8 +487,11 @@
       // de lado, só as rodas do lado de cá; de frente e de trás, só o eixo daquele lado
       rodas.forEach((r, i) => { r.visible = deLado ? i % 2 === 0 : (estado.vista === "frente" ? i < 2 : i > 1); });
       const tg = Math.tan((carro.cam.fov * Math.PI) / 360);
-      const dist = Math.max((deLado ? 2250 : 1250) / (tg * carro.cam.aspect), 1160 / tg) + 900;
-      carro.cam.position.set(dist * Math.sin(ang), 1000, dist * Math.cos(ang)); carro.cam.lookAt(0, 860, 0);
+      const dist = Math.max((deLado ? 2250 : 1250) / (tg * carro.cam.aspect), 1230 / tg) + 900;
+      carro.cam.position.set(dist * Math.sin(ang), 1000, dist * Math.cos(ang)); carro.cam.lookAt(0, 730, 0);
+      for (const m of [cenario, grama]) { m.position.set(-RECUO * Math.sin(ang), 1000, -RECUO * Math.cos(ang)); m.rotation.y = ang; }
+      uni.centro.value = 0.25 - ang / TAU; uni.escala.value = dist / (dist + RECUO);
+      if (deLado) { uni.apoio.value.set(EIXO, 250); uni.area.value.set(2150, -80, 1750, 0); } else { uni.apoio.value.set(BITOLA / 2, 150); uni.area.value.set(830, -560, 3600, 0); }
       carro.ren.render(carro.cena, carro.cam);
       const ref = deLado ? new T.Vector3(0, 0, 905) : new T.Vector3(Math.sign(ang) * 1700, 0, 0);
       const y = (mm) => ((1 - ref.clone().setY(mm).project(carro.cam).y) / 2) * carro.h;
@@ -450,6 +513,7 @@
   function atualizar(trocouPneu) {
     const { medida, tipo, lift } = estado, R = raioPneu(medida), dr = R - R0, dl = lift * 25.4;
     if (trocouPneu) { rodas.forEach((r) => calcar(carro, r, medida, tipo)); calcar(perto, rodaPerto, medida, tipo); }
+    trocarCena(estado.cena);
     if (rodaAtual !== estado.roda) { rodaAtual = estado.roda; rodas.forEach((r) => montarAro(carro, r, rodaAtual)); montarAro(perto, rodaPerto, rodaAtual); }
     document.querySelectorAll(".sim3d [data-op]").forEach((b) => b.setAttribute("aria-pressed", String(estado[b.dataset.op]) === b.dataset.v));
     const [nivel, titulo, texto] = veredito(medida, lift);
@@ -511,10 +575,7 @@
   const olho = new IntersectionObserver((v) => {
     if (!v.some((e) => e.isIntersecting)) return;
     olho.disconnect();
-    const carregar = (src) => new Promise((ok, erro) => {
-      const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = erro; document.head.appendChild(sc);
-    });
-    Promise.all([carregar(THREE_URL), carregar(comVersao("js/simulador-fotos.js")), carregar(comVersao("js/rodas3d.js"))]).then(iniciar).catch((e) => { console.error(e); falhou(); });
+    Promise.all([carregar(THREE_URL), carregar(comVersao("js/simulador-fotos.js")), carregar(comVersao("js/cenario-campo.js")), carregar(comVersao("js/rodas3d.js"))]).then(iniciar).catch((e) => { console.error(e); falhou(); });
   });
   olho.observe(palco);
 })();

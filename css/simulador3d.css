@@ -2,14 +2,16 @@
 .sim3d { --lin: #e2e8f0; --mut: #64748b; --am: #f59e0b; container-type: inline-size; }
 .sim3d.clean-card:hover { transform: none; }
 .sim3d * { min-width: 0; }
-.sim3d .palco { position: relative; overflow: hidden; border-radius: 1rem 1rem 0 0; background: linear-gradient(#e2e8e5, #a9b1ac); }
-.sim3d #cena-carro { display: block; width: 100%; height: clamp(230px, 47cqw, 540px); }
+.sim3d .palco { position: relative; overflow: hidden; border-radius: 1rem 1rem 0 0; background: linear-gradient(#a9c3e2, #d6e2ee 42%, #7d9a4a 46%, #5f7a35); }
+.sim3d #cena-carro { display: block; width: 100%; height: clamp(290px, 50cqw, 600px); }
 .sim3d .lin { position: absolute; left: 0; right: 0; border-top: 2px dashed #0f172a77; pointer-events: none; }
 .sim3d .lin span { position: absolute; left: 20px; top: 4px; font-size: 13px; font-weight: 600; }
+.sim3d #linha-antes span { background: #fffc; padding: 1px 8px; border-radius: 4px; }
 .sim3d #linha-agora { border-top: 2px solid var(--am); }
 .sim3d #linha-agora span { top: auto; bottom: 4px; background: var(--am); padding: 1px 8px; border-radius: 4px; font-size: 14px; font-weight: 700; }
 .sim3d [hidden] { display: none !important; }
-.sim3d .vistas { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px; }
+.sim3d .vistas { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px; position: absolute; left: 0; right: 0; bottom: 0; }
+.sim3d .vistas .cenas { margin-left: auto; display: flex; gap: 8px; }
 .sim3d .vistas button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fffc; font-size: 14px; font-weight: 700; }
 .sim3d .vistas button[aria-pressed=true] { background: #0f172a; color: #fff; }
 .sim3d .corpo { padding: 20px clamp(16px, 3cqw, 32px) 28px; }
@@ -36,7 +38,7 @@
 .sim3d dd { flex: none; font-size: 21px; font-weight: 800; white-space: nowrap; }
 .sim3d .aviso { margin-top: 16px; padding: 12px 14px; border: 1px solid #fcd34d; background: #fffbeb; border-radius: 10px; font-size: 14px; line-height: 1.5; }
 .sim3d .obs { color: var(--mut); font-size: 13px; margin-top: 10px; line-height: 1.5; }
-.sim3d #cena-pneu { display: block; width: 100%; height: clamp(290px, 38cqw, 430px); border-radius: 12px; background: radial-gradient(circle at 50% 45%, #e6ebe8, #a4aea8); cursor: grab; touch-action: pan-y; }
+.sim3d #cena-pneu { display: block; width: 100%; height: clamp(290px, 38cqw, 430px); border-radius: 12px; background: linear-gradient(#a9c3e2, #d6e2ee 46%, #7d9a4a 54%, #5f7a35); cursor: grab; touch-action: pan-y; }
 .sim3d h2 { margin-top: 14px; font-size: 20px; font-weight: 800; }
 .sim3d .pede { margin-top: 24px; padding: 18px 20px; background: #f8fafc; border: 1px solid var(--lin); border-radius: 12px; }
 .sim3d .pede h2 { margin: 0; }
@@ -44,5 +46,8 @@
 @container (max-width: 620px) {
   .sim3d .op, .sim3d .duo { grid-template-columns: minmax(0, 1fr); }
   .sim3d .est { display: block; }
+  .sim3d .vistas { gap: 6px; padding: 0 10px 10px; }
+  .sim3d .vistas .cenas { gap: 6px; }
+  .sim3d .vistas button { padding: 0 10px; font-size: 12px; }
   .sim3d .g button { font-size: 15px; letter-spacing: -.02em; padding: 2px; }
 }

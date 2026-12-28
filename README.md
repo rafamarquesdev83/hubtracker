@@ -11,6 +11,7 @@ Rodas em 3D (Three.js) sobre fotos reais da Tracker, de lado, frente e traseira.
 - **Medidas, aro 16:** 235/60 (original), 215/70, 225/70, 235/70 e 225/75
 - **Tipos de pneu:** asfalto, misto AT e lama MUD
 - **Rodas:** original 5 raios, aço preta e off-road (modelos em `js/rodas3d.js`)
+- **Cenários:** campo e praia, que também iluminam rodas e pneus (`js/cenario-*.js`)
 - **Lift:** sem lift, 1 polegada e 2 polegadas
 - **Folgas:** calculadas a partir da medição feita numa Tracker com 235/60 R16 e lift de 1 polegada (constante `MEDIDO` em `js/simulador3d.js`), sempre arredondadas para baixo
 
